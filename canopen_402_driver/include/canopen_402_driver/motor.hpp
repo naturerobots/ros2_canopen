@@ -518,6 +518,10 @@ private:
   ModeSharedPtr allocMode(uint16_t mode);
 
   bool switchMode(uint16_t mode);
+
+  /// Sends a Fault Reset edge if the drive is disabled, not in Fault, and reports a warning.
+  void pulseFaultResetOnWarning();
+
   bool switchState(const State402::InternalState& target);
 
   std::string joint_name_;

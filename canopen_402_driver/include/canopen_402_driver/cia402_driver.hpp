@@ -65,6 +65,11 @@ public:
     return node_canopen_402_driver_->sdo_read(data);
   }
 
+  bool get_configured_pdo_cob_id(uint16_t index, uint32_t& value)
+  {
+    return node_canopen_402_driver_->get_configured_pdo_cob_id(index, value);
+  }
+
   void register_nmt_state_cb(std::function<void(canopen::NmtState, uint8_t)> nmt_state_cb)
   {
     node_canopen_402_driver_->register_nmt_state_cb(nmt_state_cb);

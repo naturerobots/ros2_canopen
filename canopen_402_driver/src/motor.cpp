@@ -565,6 +565,7 @@ bool Motor402::handleInit()
     setLastError("init: could not read status word");
     return false;
   }
+  pulseFaultResetOnWarning();
   {
     std::scoped_lock lock(cw_mutex_);
     // switchState() below returns immediately when already in the target state, so clearing
@@ -649,8 +650,31 @@ bool Motor402::handleHalt()
   }
   return true;
 }
+void Motor402::pulseFaultResetOnWarning()
+{
+  // A drive can keep an alarm latched without entering Fault: seen as Switched On with the
+  // warning bit set, ignoring Enable Operation. The state machine only sends Fault Reset from
+  // Fault, so pulse it here. Held long enough to go out with at least one SYNC-driven RPDO.
+  const State402::InternalState state = state_handler_.getState();
+  if (state == State402::Fault || state == State402::Fault_Reaction_Active || state == State402::Operation_Enable ||
+      state == State402::Quick_Stop_Active || !(status_word_.load() & (1 << State402::SW_Warning)))
+  {
+    return;
+  }
+  {
+    std::scoped_lock lock(cw_mutex_);
+    control_word_ |= (1 << Command402::CW_Fault_Reset);
+  }
+  std::this_thread::sleep_for(std::chrono::milliseconds(100));
+  {
+    std::scoped_lock lock(cw_mutex_);
+    control_word_ &= ~(1 << Command402::CW_Fault_Reset);
+  }
+}
+
 bool Motor402::handleRecover()
 {
+  pulseFaultResetOnWarning();
   start_fault_reset_ = true;
   {
     std::scoped_lock lock(mode_mutex_);

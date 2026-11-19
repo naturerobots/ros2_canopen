@@ -29,6 +29,7 @@
 #include <atomic>
 #include <condition_variable>
 #include <future>
+#include <map>
 #include <memory>
 #include <mutex>
 #include <rclcpp/rclcpp.hpp>
@@ -280,6 +281,7 @@ protected:
   // Dictionary for driver based on DCF and BIN files.
   std::unique_ptr<DriverDictionary> dictionary_;
   std::mutex dictionary_mutex_;
+  std::map<uint16_t, uint32_t> configured_pdo_cob_ids_;  //!< Written once in the constructor.
   std::shared_ptr<PDOMap> pdo_map_;
 
   // SDO Read synchronisation items
@@ -415,6 +417,19 @@ public:
       co_unsigned16_t* a = NULL;
       co_unsigned16_t* b = NULL;
       dictionary_->readDCF(a, b, bin.c_str());
+    }
+    // Snapshot now: SDO reads and writes later overwrite the dictionary with device values.
+    for (const uint16_t base : { uint16_t(0x1400), uint16_t(0x1800) })
+    {
+      for (uint16_t n = 0; n < 0x200; ++n)
+      {
+        const uint16_t index = static_cast<uint16_t>(base + n);
+        lely::COSub* sub = dictionary_->find(index, 1);
+        if (sub != nullptr && sub->getType() == CO_DEFTYPE_UNSIGNED32)
+        {
+          configured_pdo_cob_ids_[index] = sub->getVal<CO_DEFTYPE_UNSIGNED32>();
+        }
+      }
     }
     pdo_map_ = dictionary_->createPDOMapping();
   }
@@ -715,6 +730,23 @@ public:
   bool is_booted()
   {
     return booted.load();
+  }
+
+  /**
+   * @brief PDO COB-ID (sub-index 1 of 0x1400-0x15FF / 0x1800-0x19FF) as configured by EDS plus
+   * the bus.yml .bin, i.e. what the master writes to the device at boot. No bus access.
+   *
+   * @return false if the EDS has no such PDO
+   */
+  bool get_configured_pdo_cob_id(uint16_t index, uint32_t& value) const
+  {
+    auto it = configured_pdo_cob_ids_.find(index);
+    if (it == configured_pdo_cob_ids_.end())
+    {
+      return false;
+    }
+    value = it->second;
+    return true;
   }
 
   template <typename T>

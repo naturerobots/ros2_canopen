@@ -468,6 +468,14 @@ int MotorManager::repairPdoConfig(const std::shared_ptr<ros2_canopen::Cia402Driv
       const uint16_t index = static_cast<uint16_t>(group.index_base + n);
       const uint32_t expected_cobid = group.cobid_bases[n] + node_id;
 
+      // Never enable a PDO that bus.yml disables: its frames would only load the bus, and a
+      // master RPDO with a different length answers each of them with an EMCY 0x8210.
+      uint32_t configured_cobid = 0;
+      if (driver->get_configured_pdo_cob_id(index, configured_cobid) && (configured_cobid & 0x80000000u))
+      {
+        continue;
+      }
+
       ros2_canopen::COData data;
       data.index_ = index;
       data.subindex_ = 1;

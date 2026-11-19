@@ -132,6 +132,12 @@ public:
   {
     emcy_cb_ = std::move(emcy_cb);
   }
+
+  /// PDO COB-ID as configured in bus.yml, see LelyDriverBridge::get_configured_pdo_cob_id.
+  bool get_configured_pdo_cob_id(uint16_t index, uint32_t & value)
+  {
+    return this->activated_.load() && this->lely_driver_->get_configured_pdo_cob_id(index, value);
+  }
 };
 typedef NodeCanopenBaseDriver<rclcpp::Node> NCBDNode;
 typedef NodeCanopenBaseDriver<rclcpp_lifecycle::LifecycleNode> NCBDLifecycleNode;

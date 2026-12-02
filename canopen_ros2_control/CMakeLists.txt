@@ -8,6 +8,7 @@ endif()
 # find dependencies
 set(THIS_PACKAGE_INCLUDE_DEPENDS
   canopen_402_driver
+  canopen_pre_mapped_driver
   canopen_core
   canopen_proxy_driver
   canopen_thomson_driver
@@ -22,6 +23,7 @@ set(THIS_PACKAGE_INCLUDE_DEPENDS
 find_package(ros2_control_test_assets)
 find_package(ament_cmake_gmock REQUIRED)
 find_package(rosidl_default_generators REQUIRED)
+find_package(backward_ros REQUIRED)
 
 find_package(ament_cmake REQUIRED)
 foreach(Dependency IN ITEMS ${THIS_PACKAGE_INCLUDE_DEPENDS})
@@ -36,6 +38,7 @@ rosidl_generate_interfaces(${PROJECT_NAME}
 add_library(
   ${PROJECT_NAME}_lib
   SHARED
+  src/furo_pre_mapped_system.cpp
   src/canopen_system.cpp
   src/cia402_system.cpp
   src/motor_manager.cpp

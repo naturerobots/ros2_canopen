@@ -13,6 +13,7 @@
   <buildtool_depend>rosidl_default_generators</buildtool_depend>
 
   <depend>canopen_402_driver</depend>
+  <depend>canopen_pre_mapped_driver</depend>
   <depend>canopen_core</depend>
   <depend>canopen_proxy_driver</depend>
   <depend>canopen_thomson_driver</depend>
@@ -22,6 +23,7 @@
   <depend>rclcpp_components</depend>
   <depend>rclcpp_lifecycle</depend>
   <depend>std_srvs</depend>
+  <depend>backward_ros</depend>
 
   <test_depend>ament_cmake_gmock</test_depend>
   <test_depend>ros2_control_test_assets</test_depend>

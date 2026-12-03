@@ -1,0 +1,18 @@
+name: Jazzy CI
+
+on:
+  push:
+    branches:
+      - 'main'
+      - 'jazzy'
+  pull_request:
+  workflow_dispatch:
+    branches:
+      - '*'
+
+jobs:
+  build_and_test:
+    uses: naturerobots/github_automation_public/.github/workflows/ros_ci.yaml@main
+    secrets: inherit
+    with:
+      ros_distro: jazzy

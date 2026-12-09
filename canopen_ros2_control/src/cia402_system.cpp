@@ -120,9 +120,9 @@ hardware_interface::CallbackReturn Cia402System::on_configure(
   return CallbackReturn::SUCCESS;
 }
 
-std::vector<hardware_interface::StateInterface> Cia402System::export_state_interfaces()
+std::vector<LegacyStateInterface> Cia402System::export_state_interfaces()
 {
-  std::vector<hardware_interface::StateInterface> state_interfaces;
+  std::vector<LegacyStateInterface> state_interfaces;
 
   // underlying base class export first
   state_interfaces = CanopenSystem::export_state_interfaces();
@@ -138,12 +138,12 @@ std::vector<hardware_interface::StateInterface> Cia402System::export_state_inter
 
     // actual position
     state_interfaces.emplace_back(
-      hardware_interface::StateInterface(
+      LegacyStateInterface(
         info_.joints[i].name, hardware_interface::HW_IF_POSITION,
         &motor_data_[info_.joints[i].name].actual_position));
     // actual speed
     state_interfaces.emplace_back(
-      hardware_interface::StateInterface(
+      LegacyStateInterface(
         info_.joints[i].name, hardware_interface::HW_IF_VELOCITY,
         &motor_data_[info_.joints[i].name].actual_speed));
   }
@@ -151,9 +151,9 @@ std::vector<hardware_interface::StateInterface> Cia402System::export_state_inter
   return state_interfaces;
 }
 
-std::vector<hardware_interface::CommandInterface> Cia402System::export_command_interfaces()
+std::vector<LegacyCommandInterface> Cia402System::export_command_interfaces()
 {
-  std::vector<hardware_interface::CommandInterface> command_interfaces;
+  std::vector<LegacyCommandInterface> command_interfaces;
 
   // underlying base class export first
   command_interfaces = CanopenSystem::export_command_interfaces();
@@ -169,17 +169,17 @@ std::vector<hardware_interface::CommandInterface> Cia402System::export_command_i
 
     // target
     command_interfaces.emplace_back(
-      hardware_interface::CommandInterface(
+      LegacyCommandInterface(
         info_.joints[i].name, hardware_interface::HW_IF_POSITION,
         &motor_data_[info_.joints[i].name].target_position));
 
     command_interfaces.emplace_back(
-      hardware_interface::CommandInterface(
+      LegacyCommandInterface(
         info_.joints[i].name, hardware_interface::HW_IF_VELOCITY,
         &motor_data_[info_.joints[i].name].target_velocity));
 
     command_interfaces.emplace_back(
-      hardware_interface::CommandInterface(
+      LegacyCommandInterface(
         info_.joints[i].name, hardware_interface::HW_IF_EFFORT,
         &motor_data_[info_.joints[i].name].target_torque));
   }
@@ -244,6 +244,7 @@ hardware_interface::CallbackReturn Cia402System::on_deactivate(
 hardware_interface::return_type Cia402System::read(const rclcpp::Time & time,
   const rclcpp::Duration & period)
 {
+  CANOPEN_ROS2_CONTROL_MIRROR_SCOPE(interface_mirror_);
   // TODO(anyone): read robot states
 
   auto ret_val = CanopenSystem::read(time, period);
@@ -343,6 +344,7 @@ bool Cia402System::is_motor_uninitialized()
 hardware_interface::return_type Cia402System::write(const rclcpp::Time & time,
   const rclcpp::Duration & period)
 {
+  CANOPEN_ROS2_CONTROL_MIRROR_SCOPE(interface_mirror_);
   auto drivers = device_container_->get_registered_drivers();
 
   // at least one motor cant be reached

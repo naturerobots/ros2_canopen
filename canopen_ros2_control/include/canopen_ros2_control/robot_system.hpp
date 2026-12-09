@@ -16,6 +16,7 @@
 #ifndef CANOPEN_ROS2_CONTROL__ROBOT_SYSTEM_HPP_
 #define CANOPEN_ROS2_CONTROL__ROBOT_SYSTEM_HPP_
 
+#include "canopen_ros2_control/interface_compat.hpp"
 #include "canopen_402_driver/cia402_driver.hpp"
 #include "canopen_core/configuration_manager.hpp"
 #include "canopen_core/device_container.hpp"
@@ -52,8 +53,8 @@ public:
    * @return hardware_interface::CallbackReturn
    */
   CANOPEN_ROS2_CONTROL__VISIBILITY_PUBLIC
-  hardware_interface::CallbackReturn on_init(
-    const hardware_interface::HardwareInfo & info) override;
+  virtual hardware_interface::CallbackReturn on_init(
+    const hardware_interface::HardwareInfo & info) CANOPEN_ROS2_CONTROL_LEGACY_OVERRIDE;
 
   /**
    * @brief Configure the hardware interface
@@ -75,10 +76,11 @@ public:
    * - Position
    * - Velocity
    *
-   * @return std::vector<hardware_interface::StateInterface>
+   * @return std::vector<LegacyStateInterface>
    */
   CANOPEN_ROS2_CONTROL__VISIBILITY_PUBLIC
-  std::vector<hardware_interface::StateInterface> export_state_interfaces() override;
+  virtual std::vector<LegacyStateInterface> export_state_interfaces()
+    CANOPEN_ROS2_CONTROL_LEGACY_OVERRIDE;
 
   /**
    * @brief Export the command interfaces for this system.
@@ -92,10 +94,27 @@ public:
    * - Halt Command
    * - Recover Command
    *
-   * @return std::vector<hardware_interface::CommandInterface>
+   * @return std::vector<LegacyCommandInterface>
    */
   CANOPEN_ROS2_CONTROL__VISIBILITY_PUBLIC
-  std::vector<hardware_interface::CommandInterface> export_command_interfaces() override;
+  virtual std::vector<LegacyCommandInterface> export_command_interfaces()
+    CANOPEN_ROS2_CONTROL_LEGACY_OVERRIDE;
+
+#ifdef CANOPEN_ROS2_CONTROL_OWNED_HANDLES
+  // Lyrical+: entry points of the new API. They forward to the legacy functions above,
+  // see interface_compat.hpp.
+  CANOPEN_ROS2_CONTROL__VISIBILITY_PUBLIC
+  hardware_interface::CallbackReturn on_init(
+    const hardware_interface::HardwareComponentInterfaceParams & params) override;
+
+  CANOPEN_ROS2_CONTROL__VISIBILITY_PUBLIC
+  std::vector<hardware_interface::StateInterface::ConstSharedPtr> on_export_state_interfaces()
+    override;
+
+  CANOPEN_ROS2_CONTROL__VISIBILITY_PUBLIC
+  std::vector<hardware_interface::CommandInterface::SharedPtr> on_export_command_interfaces()
+    override;
+#endif
 
   /**
    * @brief Cleanup the hardware interface
@@ -171,6 +190,9 @@ protected:
   std::unique_ptr<std::thread> spin_thread_;
   std::unique_ptr<std::thread> init_thread_;
   rclcpp::Logger robot_system_logger = rclcpp::get_logger("robot_system");
+#ifdef CANOPEN_ROS2_CONTROL_OWNED_HANDLES
+  InterfaceMirror interface_mirror_;
+#endif
 
 private:
   /**

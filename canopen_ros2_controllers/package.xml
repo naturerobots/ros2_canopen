@@ -12,6 +12,7 @@
   <buildtool_depend>ament_cmake</buildtool_depend>
 
   <depend>canopen_402_driver</depend>
+  <depend>canopen_core</depend>
   <depend>canopen_interfaces</depend>
   <depend>canopen_proxy_driver</depend>
   <depend>controller_interface</depend>

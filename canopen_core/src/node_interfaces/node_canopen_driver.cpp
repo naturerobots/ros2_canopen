@@ -12,6 +12,7 @@
 //    See the License for the specific language governing permissions and
 //    limitations under the License.
 #include "canopen_core/node_interfaces/node_canopen_driver.hpp"
+#include "canopen_core/qos.hpp"
 using namespace std::chrono_literals;
 
 template <>
@@ -27,7 +28,7 @@ void ros2_canopen::node_interfaces::NodeCanopenDriver<rclcpp::Node>::demand_set_
   rclcpp::Client<canopen_interfaces::srv::CONode>::SharedPtr demand_set_master_client;
   // demand_set_master_client;
   demand_set_master_client = node_->create_client<canopen_interfaces::srv::CONode>(
-    init_service_name, rmw_qos_profile_services_default, client_cbg_);
+    init_service_name, ros2_canopen::services_qos(), client_cbg_);
 
   while (!demand_set_master_client->wait_for_service(non_transmit_timeout_))
   {
@@ -70,7 +71,7 @@ void ros2_canopen::node_interfaces::NodeCanopenDriver<
   rclcpp::Client<canopen_interfaces::srv::CONode>::SharedPtr demand_set_master_client;
   // demand_set_master_client;
   demand_set_master_client = node_->create_client<canopen_interfaces::srv::CONode>(
-    init_service_name, rmw_qos_profile_services_default, client_cbg_);
+    init_service_name, ros2_canopen::services_qos(), client_cbg_);
 
   while (!demand_set_master_client->wait_for_service(non_transmit_timeout_))
   {

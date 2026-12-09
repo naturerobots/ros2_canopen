@@ -24,38 +24,46 @@ set(dependencies
   rclcpp_lifecycle
 )
 
+set(dependency_targets
+  ${canopen_core_TARGETS}
+  ${canopen_interfaces_TARGETS}
+  ${lely_core_libraries_TARGETS}
+  ${rclcpp_TARGETS}
+  ${rclcpp_components_TARGETS}
+  ${rclcpp_lifecycle_TARGETS}
+)
+
 add_library(lely_master_bridge
   src/lely_master_bridge.cpp
 )
+add_library(${PROJECT_NAME}::lely_master_bridge ALIAS lely_master_bridge)
 target_compile_features(lely_master_bridge PUBLIC c_std_99 cxx_std_17)  # Require C99 and C++17
 target_compile_options(lely_master_bridge PUBLIC -Wl,--no-undefined)
 target_include_directories(lely_master_bridge PUBLIC
   $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
   $<INSTALL_INTERFACE:include>)
 
-ament_target_dependencies(
-  lely_master_bridge
-  ${dependencies}
+target_link_libraries(lely_master_bridge PUBLIC
+  ${dependency_targets}
 )
 
 
 add_library(node_canopen_basic_master
   src/node_interfaces/node_canopen_basic_master.cpp
 )
+add_library(${PROJECT_NAME}::node_canopen_basic_master ALIAS node_canopen_basic_master)
 target_compile_features(node_canopen_basic_master PUBLIC c_std_99 cxx_std_17)  # Require C99 and C++17
 target_compile_options(node_canopen_basic_master PUBLIC -Wl,--no-undefined)
 target_include_directories(node_canopen_basic_master PUBLIC
   $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
   $<INSTALL_INTERFACE:include>)
 
-target_link_libraries(
-  node_canopen_basic_master
+target_link_libraries(node_canopen_basic_master PUBLIC
   lely_master_bridge
 )
 
-ament_target_dependencies(
-  node_canopen_basic_master
-  ${dependencies}
+target_link_libraries(node_canopen_basic_master PUBLIC
+  ${dependency_targets}
 )
 
 
@@ -63,20 +71,19 @@ ament_target_dependencies(
 add_library(lifecycle_master_driver
   src/lifecycle_master_driver.cpp
 )
+add_library(${PROJECT_NAME}::lifecycle_master_driver ALIAS lifecycle_master_driver)
 target_compile_features(lifecycle_master_driver PUBLIC c_std_99 cxx_std_17)  # Require C99 and C++17
 target_compile_options(lifecycle_master_driver PUBLIC -Wl,--no-undefined)
 target_include_directories(lifecycle_master_driver PUBLIC
   $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
   $<INSTALL_INTERFACE:include>)
-target_link_libraries(
-  lifecycle_master_driver
+target_link_libraries(lifecycle_master_driver PUBLIC
   node_canopen_basic_master
   lely_master_bridge
 )
 
-ament_target_dependencies(
-  lifecycle_master_driver
-  ${dependencies}
+target_link_libraries(lifecycle_master_driver PUBLIC
+  ${dependency_targets}
 )
 # Causes the visibility macros to use dllexport rather than dllimport,
 # which is appropriate when building the dll but not consuming it.
@@ -91,20 +98,19 @@ set(node_plugins "${node_plugins}ros2_canopen::LifecycleMasterDriver;$<TARGET_FI
 add_library(master_driver
   src/master_driver.cpp
 )
+add_library(${PROJECT_NAME}::master_driver ALIAS master_driver)
 target_compile_features(master_driver PUBLIC c_std_99 cxx_std_17)  # Require C99 and C++17
 target_compile_options(master_driver PUBLIC -Wl,--no-undefined)
 target_include_directories(master_driver PUBLIC
   $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
   $<INSTALL_INTERFACE:include>)
-target_link_libraries(
-  master_driver
+target_link_libraries(master_driver PUBLIC
   node_canopen_basic_master
   lely_master_bridge
 )
 
-ament_target_dependencies(
-  master_driver
-  ${dependencies}
+target_link_libraries(master_driver PUBLIC
+  ${dependency_targets}
 )
 
 # Causes the visibility macros to use dllexport rather than dllimport,
@@ -135,15 +141,8 @@ endif()
 ament_export_include_directories(
   include
 )
-ament_export_libraries(
-  master_driver
-  lifecycle_master_driver
-  node_canopen_basic_master
-  lely_master_bridge
-)
-
 ament_export_targets(
-  export_${PROJECT_NAME}
+  export_${PROJECT_NAME} HAS_LIBRARY_TARGET
 )
 
 ament_export_dependencies(

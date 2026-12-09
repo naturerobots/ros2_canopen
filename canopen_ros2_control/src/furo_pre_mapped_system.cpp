@@ -217,9 +217,9 @@ hardware_interface::CallbackReturn FuroPreMappedSystem::on_configure(
   return CallbackReturn::SUCCESS;
 }
 
-std::vector<hardware_interface::StateInterface> FuroPreMappedSystem::export_state_interfaces()
+std::vector<LegacyStateInterface> FuroPreMappedSystem::export_state_interfaces()
 {
-  std::vector<hardware_interface::StateInterface> state_interfaces;
+  std::vector<LegacyStateInterface> state_interfaces;
 
   // underlying base class export first
   state_interfaces = CanopenSystem::export_state_interfaces();
@@ -233,21 +233,21 @@ std::vector<hardware_interface::StateInterface> FuroPreMappedSystem::export_stat
 
     // actual position
     state_interfaces.emplace_back(
-      hardware_interface::StateInterface(
+      LegacyStateInterface(
         joint_name, hardware_interface::HW_IF_POSITION,
         &motor_data_[joint_name].actual_position));
     // actual speed
     state_interfaces.emplace_back(
-      hardware_interface::StateInterface(
+      LegacyStateInterface(
         joint_name, hardware_interface::HW_IF_VELOCITY,
         &motor_data_[joint_name].actual_speed));
   }
   return state_interfaces;
 }
 
-std::vector<hardware_interface::CommandInterface> FuroPreMappedSystem::export_command_interfaces()
+std::vector<LegacyCommandInterface> FuroPreMappedSystem::export_command_interfaces()
 {
-  std::vector<hardware_interface::CommandInterface> command_interfaces;
+  std::vector<LegacyCommandInterface> command_interfaces;
   // underlying base class export first
   command_interfaces = CanopenSystem::export_command_interfaces();
 
@@ -259,7 +259,7 @@ std::vector<hardware_interface::CommandInterface> FuroPreMappedSystem::export_co
 
     // target
     command_interfaces.emplace_back(
-      hardware_interface::CommandInterface(
+      LegacyCommandInterface(
         joint_name, hardware_interface::HW_IF_VELOCITY,
         &motor_data_[joint_name].target_velocity));
   }
@@ -306,6 +306,7 @@ hardware_interface::return_type FuroPreMappedSystem::read(
   const rclcpp::Time & time,
   const rclcpp::Duration & period)
 {
+  CANOPEN_ROS2_CONTROL_MIRROR_SCOPE(interface_mirror_);
   auto ret_val = CanopenSystem::read(time, period);
 
   // read values and write them to joint interface
@@ -334,6 +335,7 @@ hardware_interface::return_type FuroPreMappedSystem::write(
   const rclcpp::Time & time,
   const rclcpp::Duration & period)
 {
+  CANOPEN_ROS2_CONTROL_MIRROR_SCOPE(interface_mirror_);
   auto ret_val = CanopenSystem::write(time, period);
   auto drivers = device_container_->get_registered_drivers();
   for (auto it = drivers.begin(); it != drivers.end(); ++it) {

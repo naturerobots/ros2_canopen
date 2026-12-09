@@ -30,57 +30,68 @@ set(dependencies
   std_srvs
 )
 
+set(dependency_targets
+  ${canopen_base_driver_TARGETS}
+  ${canopen_core_TARGETS}
+  ${canopen_interfaces_TARGETS}
+  ${canopen_proxy_driver_TARGETS}
+  ${rclcpp_TARGETS}
+  ${rclcpp_lifecycle_TARGETS}
+  ${rclcpp_components_TARGETS}
+  ${sensor_msgs_TARGETS}
+  ${std_srvs_TARGETS}
+)
+
 add_library(lely_motion_controller_bridge
   src/motor.cpp
   src/command.cpp
   src/state.cpp
   src/default_homing_mode.cpp
 )
+add_library(${PROJECT_NAME}::lely_motion_controller_bridge ALIAS lely_motion_controller_bridge)
 target_compile_features(lely_motion_controller_bridge PUBLIC c_std_99 cxx_std_17)  # Require C99 and C++17
 target_compile_options(lely_motion_controller_bridge PUBLIC -Wl,--no-undefined)
 target_include_directories(lely_motion_controller_bridge PUBLIC
   $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
   $<INSTALL_INTERFACE:include>)
 
-ament_target_dependencies(
-  lely_motion_controller_bridge
-  ${dependencies}
+target_link_libraries(lely_motion_controller_bridge PUBLIC
+  ${dependency_targets}
 )
 
 
 add_library(node_canopen_cia402_driver
   src/node_interfaces/node_canopen_402_driver.cpp
 )
+add_library(${PROJECT_NAME}::node_canopen_cia402_driver ALIAS node_canopen_cia402_driver)
 target_compile_features(node_canopen_cia402_driver PUBLIC c_std_99 cxx_std_17)  # Require C99 and C++17
 target_compile_options(node_canopen_cia402_driver PUBLIC -Wl,--no-undefined)
 target_include_directories(node_canopen_cia402_driver PUBLIC
   $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
   $<INSTALL_INTERFACE:include>)
-target_link_libraries(node_canopen_cia402_driver
+target_link_libraries(node_canopen_cia402_driver PUBLIC
   lely_motion_controller_bridge
 )
-ament_target_dependencies(
-  node_canopen_cia402_driver
-  ${dependencies}
-
+target_link_libraries(node_canopen_cia402_driver PUBLIC
+  ${dependency_targets}
 )
 
 add_library(lifecycle_cia402_driver
   src/lifecycle_cia402_driver.cpp
 )
+add_library(${PROJECT_NAME}::lifecycle_cia402_driver ALIAS lifecycle_cia402_driver)
 target_compile_features(lifecycle_cia402_driver PUBLIC c_std_99 cxx_std_17)  # Require C99 and C++17
 target_compile_options(lifecycle_cia402_driver PUBLIC -Wl,--no-undefined)
 target_include_directories(lifecycle_cia402_driver PUBLIC
   $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
   $<INSTALL_INTERFACE:include>)
 
-target_link_libraries(lifecycle_cia402_driver
+target_link_libraries(lifecycle_cia402_driver PUBLIC
   node_canopen_cia402_driver
   lely_motion_controller_bridge
 )
-ament_target_dependencies(
-  lifecycle_cia402_driver
-  ${dependencies}
+target_link_libraries(lifecycle_cia402_driver PUBLIC
+  ${dependency_targets}
 )
 # Causes the visibility macros to use dllexport rather than dllimport,
 # which is appropriate when building the dll but not consuming it.
@@ -95,19 +106,19 @@ set(node_plugins "${node_plugins}ros2_canopen::LifecycleCia402Driver;$<TARGET_FI
 add_library(cia402_driver
   src/cia402_driver.cpp
 )
+add_library(${PROJECT_NAME}::cia402_driver ALIAS cia402_driver)
 target_compile_features(cia402_driver PUBLIC c_std_99 cxx_std_17)  # Require C99 and C++17
 target_compile_options(cia402_driver PUBLIC -Wl,--no-undefined)
 target_include_directories(cia402_driver PUBLIC
   $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
   $<INSTALL_INTERFACE:include>)
-target_link_libraries(cia402_driver
+target_link_libraries(cia402_driver PUBLIC
   node_canopen_cia402_driver
   lely_motion_controller_bridge
 )
 
-ament_target_dependencies(
-  cia402_driver
-  ${dependencies}
+target_link_libraries(cia402_driver PUBLIC
+  ${dependency_targets}
 )
 
 # Causes the visibility macros to use dllexport rather than dllimport,
@@ -138,14 +149,8 @@ endif()
 ament_export_include_directories(
   include
 )
-ament_export_libraries(
-  lifecycle_cia402_driver
-  cia402_driver
-  node_canopen_cia402_driver
-  lely_motion_controller_bridge
-)
 ament_export_targets(
-  export_${PROJECT_NAME}
+  export_${PROJECT_NAME} HAS_LIBRARY_TARGET
 )
 ament_export_dependencies(
   ${dependencies}

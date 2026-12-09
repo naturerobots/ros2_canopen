@@ -28,8 +28,8 @@ TEST(TestLoadCanopenProxyController, load_controller)
   std::shared_ptr<rclcpp::Executor> executor =
     std::make_shared<rclcpp::executors::SingleThreadedExecutor>();
 
-  controller_manager::ControllerManager cm(
-    std::make_unique<hardware_interface::ResourceManager>(), executor, "test_controller_manager");
+  // The ResourceManager default constructor is gone since Jazzy; this constructor exists on all distros
+  controller_manager::ControllerManager cm(executor, "test_controller_manager");
 
   ASSERT_NO_THROW(cm.load_controller(
     "test_canopen_ros2_controllers", "canopen_ros2_controllers/Cia402DeviceController"));

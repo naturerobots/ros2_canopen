@@ -124,13 +124,16 @@ TEST_F(CanopenProxyControllerTest, reactivate_success)
 
   ASSERT_EQ(controller_->on_configure(rclcpp_lifecycle::State()), NODE_SUCCESS);
   ASSERT_EQ(controller_->on_activate(rclcpp_lifecycle::State()), NODE_SUCCESS);
-  ASSERT_EQ(controller_->command_interfaces_[CommandInterfaces::TPDO_DATA].get_value(), 101.101);
+  ASSERT_EQ(canopen_ros2_controllers::compat::get_value(
+      controller_->command_interfaces_[CommandInterfaces::TPDO_DATA]).value(), 101.101);
   ASSERT_EQ(controller_->on_deactivate(rclcpp_lifecycle::State()), NODE_SUCCESS);
   ASSERT_TRUE(
-    std::isnan(controller_->command_interfaces_[CommandInterfaces::TPDO_DATA].get_value()));
+    std::isnan(canopen_ros2_controllers::compat::get_value(
+      controller_->command_interfaces_[CommandInterfaces::TPDO_DATA]).value()));
   ASSERT_EQ(controller_->on_activate(rclcpp_lifecycle::State()), NODE_SUCCESS);
   ASSERT_TRUE(
-    std::isnan(controller_->command_interfaces_[CommandInterfaces::TPDO_DATA].get_value()));
+    std::isnan(canopen_ros2_controllers::compat::get_value(
+      controller_->command_interfaces_[CommandInterfaces::TPDO_DATA]).value()));
 
   ASSERT_EQ(
     controller_->update(rclcpp::Time(0), rclcpp::Duration::from_seconds(0.01)),

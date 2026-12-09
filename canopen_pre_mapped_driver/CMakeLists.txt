@@ -30,55 +30,66 @@ set(dependencies
   std_srvs
 )
 
+set(dependency_targets
+  ${canopen_base_driver_TARGETS}
+  ${canopen_core_TARGETS}
+  ${canopen_interfaces_TARGETS}
+  ${canopen_proxy_driver_TARGETS}
+  ${rclcpp_TARGETS}
+  ${rclcpp_lifecycle_TARGETS}
+  ${rclcpp_components_TARGETS}
+  ${sensor_msgs_TARGETS}
+  ${std_srvs_TARGETS}
+)
+
 add_library(lely_pre_mapped_controller_bridge
   src/motor.cpp
 )
+add_library(${PROJECT_NAME}::lely_pre_mapped_controller_bridge ALIAS lely_pre_mapped_controller_bridge)
 target_compile_features(lely_pre_mapped_controller_bridge PUBLIC c_std_99 cxx_std_17)  # Require C99 and C++17
 target_compile_options(lely_pre_mapped_controller_bridge PUBLIC -Wl,--no-undefined)
 target_include_directories(lely_pre_mapped_controller_bridge PUBLIC
   $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
   $<INSTALL_INTERFACE:include>)
 
-ament_target_dependencies(
-  lely_pre_mapped_controller_bridge
-  ${dependencies}
+target_link_libraries(lely_pre_mapped_controller_bridge PUBLIC
+  ${dependency_targets}
 )
 
 
 add_library(node_canopen_pre_mapped_driver
   src/node_interfaces/node_canopen_pre_mapped_driver.cpp
 )
+add_library(${PROJECT_NAME}::node_canopen_pre_mapped_driver ALIAS node_canopen_pre_mapped_driver)
 target_compile_features(node_canopen_pre_mapped_driver PUBLIC c_std_99 cxx_std_17)  # Require C99 and C++17
 target_compile_options(node_canopen_pre_mapped_driver PUBLIC -Wl,--no-undefined)
 target_include_directories(node_canopen_pre_mapped_driver PUBLIC
   $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
   $<INSTALL_INTERFACE:include>)
-target_link_libraries(node_canopen_pre_mapped_driver
+target_link_libraries(node_canopen_pre_mapped_driver PUBLIC
   lely_pre_mapped_controller_bridge
 )
-ament_target_dependencies(
-  node_canopen_pre_mapped_driver
-  ${dependencies}
-
+target_link_libraries(node_canopen_pre_mapped_driver PUBLIC
+  ${dependency_targets}
 )
 
 
 add_library(pre_mapped_driver
   src/pre_mapped_driver.cpp
 )
+add_library(${PROJECT_NAME}::pre_mapped_driver ALIAS pre_mapped_driver)
 target_compile_features(pre_mapped_driver PUBLIC c_std_99 cxx_std_17)  # Require C99 and C++17
 target_compile_options(pre_mapped_driver PUBLIC -Wl,--no-undefined)
 target_include_directories(pre_mapped_driver PUBLIC
   $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
   $<INSTALL_INTERFACE:include>)
-target_link_libraries(pre_mapped_driver
+target_link_libraries(pre_mapped_driver PUBLIC
   node_canopen_pre_mapped_driver
   lely_pre_mapped_controller_bridge
 )
 
-ament_target_dependencies(
-  pre_mapped_driver
-  ${dependencies}
+target_link_libraries(pre_mapped_driver PUBLIC
+  ${dependency_targets}
 )
 
 # Causes the visibility macros to use dllexport rather than dllimport,
@@ -104,13 +115,8 @@ install(
 ament_export_include_directories(
   include
 )
-ament_export_libraries(
-  pre_mapped_driver
-  node_canopen_pre_mapped_driver
-  lely_pre_mapped_controller_bridge
-)
 ament_export_targets(
-  export_${PROJECT_NAME}
+  export_${PROJECT_NAME} HAS_LIBRARY_TARGET
 )
 ament_export_dependencies(
   ${dependencies}

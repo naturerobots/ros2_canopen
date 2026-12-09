@@ -16,6 +16,8 @@
 #define CANOPEN_ROS2_CONTROLLERS__CONTROLLER__TEST_CANOPEN_PROXY_CONTROLLER_HPP_
 
 #include <chrono>
+#include <iomanip>
+#include <sstream>
 #include <limits>
 #include <memory>
 #include <string>
@@ -24,6 +26,8 @@
 #include <vector>
 
 #include "canopen_ros2_controllers/canopen_proxy_controller.hpp"
+#include "canopen_ros2_controllers/compat.hpp"
+#include "hardware_interface/version.h"
 #include "gmock/gmock.h"
 #include "hardware_interface/loaned_command_interface.hpp"
 #include "hardware_interface/loaned_state_interface.hpp"
@@ -130,6 +134,45 @@ protected:
   void SetUpController(
     bool set_parameters = true, std::string controller_name = "test_canopen_ros2_controllers")
   {
+#if HARDWARE_INTERFACE_VERSION_MAJOR >= 4
+    // Jazzy+: init(name) is gone, and interfaces own their value (no raw pointers, removed in
+    // Lyrical). The initial values are passed via the interface description.
+    controller_interface::ControllerInterfaceParams params;
+    params.controller_name = controller_name;
+    params.robot_description = "";
+    params.update_rate = 0;
+    params.node_namespace = "";
+    params.node_options = controller_->define_custom_node_options();
+    ASSERT_EQ(controller_->init(params), controller_interface::return_type::OK);
+
+    auto make_description = [this](const std::string & name, double initial_value)
+    {
+      std::ostringstream value;
+      value << std::setprecision(17) << initial_value;
+      hardware_interface::InterfaceInfo info;
+      info.name = name;
+      info.initial_value = value.str();
+      return hardware_interface::InterfaceDescription(joint_name_, info);
+    };
+
+    std::vector<hardware_interface::LoanedCommandInterface> command_ifs;
+    command_ifs.reserve(joint_command_values_.size());
+    for (size_t i = 0; i < joint_command_values_.size(); ++i)
+    {
+      command_itfs_.push_back(std::make_shared<hardware_interface::CommandInterface>(
+        make_description(command_interface_names_[i], joint_command_values_[i])));
+      command_ifs.emplace_back(command_itfs_.back(), nullptr);
+    }
+
+    std::vector<hardware_interface::LoanedStateInterface> state_ifs;
+    state_ifs.reserve(joint_state_values_.size());
+    for (size_t i = 0; i < joint_state_values_.size(); ++i)
+    {
+      state_itfs_.push_back(std::make_shared<hardware_interface::StateInterface>(
+        make_description(state_interface_names_[i], joint_state_values_[i])));
+      state_ifs.emplace_back(state_itfs_.back(), nullptr);
+    }
+#else
     ASSERT_EQ(controller_->init(controller_name), controller_interface::return_type::OK);
 
     std::vector<hardware_interface::LoanedCommandInterface> command_ifs;
@@ -153,6 +196,7 @@ protected:
         joint_name_, state_interface_names_[i], &joint_state_values_[i]));
       state_ifs.emplace_back(state_itfs_.back());
     }
+#endif
 
     controller_->assign_interfaces(std::move(command_ifs), std::move(state_ifs));
 
@@ -244,8 +288,13 @@ protected:
   std::array<double, 8> joint_command_values_ = {101.101, 101.101, 101.101, 101.101,
                                                  101.101, 101.101, 101.101, 101.101};
 
+#if HARDWARE_INTERFACE_VERSION_MAJOR >= 4
+  std::vector<hardware_interface::StateInterface::SharedPtr> state_itfs_;
+  std::vector<hardware_interface::CommandInterface::SharedPtr> command_itfs_;
+#else
   std::vector<hardware_interface::StateInterface> state_itfs_;
   std::vector<hardware_interface::CommandInterface> command_itfs_;
+#endif
 
   // Test related parameters
   std::unique_ptr<TestableCanopenProxyController> controller_;

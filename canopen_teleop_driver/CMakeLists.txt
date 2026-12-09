@@ -36,19 +36,34 @@ std_msgs
 std_srvs
 )
 
+set(dependency_targets
+  ${rclcpp_TARGETS}
+  ${rclcpp_components_TARGETS}
+  ${rclcpp_lifecycle_TARGETS}
+  ${lifecycle_msgs_TARGETS}
+  ${canopen_core_TARGETS}
+  ${canopen_interfaces_TARGETS}
+  ${canopen_base_driver_TARGETS}
+  ${canopen_proxy_driver_TARGETS}
+  ${lely_core_libraries_TARGETS}
+  ${geometry_msgs_TARGETS}
+  ${std_msgs_TARGETS}
+  ${std_srvs_TARGETS}
+)
+
 # Functionality library
 add_library(node_canopen_teleop_driver
 src/node_interfaces/node_canopen_teleop_driver.cpp
 )
+add_library(${PROJECT_NAME}::node_canopen_teleop_driver ALIAS node_canopen_teleop_driver)
 target_compile_features(node_canopen_teleop_driver PUBLIC c_std_99 cxx_std_17)  # Require C99 and C++17
 target_compile_options(node_canopen_teleop_driver PUBLIC -Wl,--no-undefined)
 target_include_directories(node_canopen_teleop_driver PUBLIC
 $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
 $<INSTALL_INTERFACE:include>)
 
-ament_target_dependencies(
-node_canopen_teleop_driver
-${dependencies}
+target_link_libraries(node_canopen_teleop_driver PUBLIC
+  ${dependency_targets}
 )
 
 # Non lifecycle driver
@@ -56,18 +71,18 @@ add_library(teleop_driver
   SHARED
   src/teleop_driver.cpp
 )
+add_library(${PROJECT_NAME}::teleop_driver ALIAS teleop_driver)
 target_compile_features(teleop_driver PUBLIC c_std_99 cxx_std_17)  # Require C99 and C++17
 target_compile_options(teleop_driver PUBLIC -Wl,--no-undefined)
 target_include_directories(teleop_driver PUBLIC
 $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
 $<INSTALL_INTERFACE:include>)
-target_link_libraries(teleop_driver
+target_link_libraries(teleop_driver PUBLIC
 node_canopen_teleop_driver
 )
 
-ament_target_dependencies(
-teleop_driver
-${dependencies}
+target_link_libraries(teleop_driver PUBLIC
+  ${dependency_targets}
 )
 
 # Causes the visibility macros to use dllexport rather than dllimport,
@@ -96,12 +111,11 @@ endif()
 ament_export_include_directories(
 include
 )
-ament_export_libraries(
-teleop_driver
-node_canopen_teleop_driver
-)
 ament_export_targets(
-export_${PROJECT_NAME}
+  export_${PROJECT_NAME} HAS_LIBRARY_TARGET
+)
+ament_export_dependencies(
+  ${dependencies}
 )
 
 ament_package()

@@ -21,12 +21,42 @@ using namespace canopen_ros2_control;
 
 // auto robot_system_logger = rclcpp::get_logger("robot_system_interface");
 
+#ifdef CANOPEN_ROS2_CONTROL_OWNED_HANDLES
+hardware_interface::CallbackReturn RobotSystem::on_init(
+  const hardware_interface::HardwareComponentInterfaceParams & params)
+{
+  if (hardware_interface::SystemInterface::on_init(params) != CallbackReturn::SUCCESS) {
+    return CallbackReturn::ERROR;
+  }
+  // virtual: runs the on_init(HardwareInfo) of the most derived class
+  return on_init(params.hardware_info);
+}
+
+std::vector<hardware_interface::StateInterface::ConstSharedPtr>
+RobotSystem::on_export_state_interfaces()
+{
+  // virtual: export_state_interfaces() of the most derived class
+  return interface_mirror_.create_state_handles(export_state_interfaces());
+}
+
+std::vector<hardware_interface::CommandInterface::SharedPtr>
+RobotSystem::on_export_command_interfaces()
+{
+  return interface_mirror_.create_command_handles(export_command_interfaces());
+}
+#endif
+
 hardware_interface::CallbackReturn RobotSystem::on_init(const hardware_interface::HardwareInfo& info)
 {
+#ifndef CANOPEN_ROS2_CONTROL_OWNED_HANDLES
   if (hardware_interface::SystemInterface::on_init(info) != CallbackReturn::SUCCESS)
   {
     return CallbackReturn::ERROR;
   }
+#else
+  // Lyrical+: SystemInterface::on_init(params) already ran in on_init(params), info_ is set
+  (void)info;
+#endif
   robot_system_logger = rclcpp::get_logger(info_.name + "_interface");
   RCLCPP_INFO(robot_system_logger, "Registering hardware interface '%s'", info_.name.c_str());
 
@@ -158,9 +188,9 @@ hardware_interface::CallbackReturn RobotSystem::on_shutdown(const rclcpp_lifecyc
   return CallbackReturn::SUCCESS;
 }
 
-std::vector<hardware_interface::StateInterface> RobotSystem::export_state_interfaces()
+std::vector<LegacyStateInterface> RobotSystem::export_state_interfaces()
 {
-  std::vector<hardware_interface::StateInterface> state_interfaces;
+  std::vector<LegacyStateInterface> state_interfaces;
 
   // Iterate over joints in xacro
   for (canopen_ros2_control::Cia402Data& data : robot_motor_data_)
@@ -170,9 +200,9 @@ std::vector<hardware_interface::StateInterface> RobotSystem::export_state_interf
   return state_interfaces;
 }
 
-std::vector<hardware_interface::CommandInterface> RobotSystem::export_command_interfaces()
+std::vector<LegacyCommandInterface> RobotSystem::export_command_interfaces()
 {
-  std::vector<hardware_interface::CommandInterface> command_interfaces;
+  std::vector<LegacyCommandInterface> command_interfaces;
 
   // Iterate over joints in xacro
   for (canopen_ros2_control::Cia402Data& data : robot_motor_data_)
@@ -184,6 +214,7 @@ std::vector<hardware_interface::CommandInterface> RobotSystem::export_command_in
 
 hardware_interface::return_type RobotSystem::read(const rclcpp::Time& time, const rclcpp::Duration& period)
 {
+  CANOPEN_ROS2_CONTROL_MIRROR_SCOPE(interface_mirror_);
   // Iterate over joints
   for (canopen_ros2_control::Cia402Data& data : robot_motor_data_)
   {
@@ -195,6 +226,7 @@ hardware_interface::return_type RobotSystem::read(const rclcpp::Time& time, cons
 
 hardware_interface::return_type RobotSystem::write(const rclcpp::Time& time, const rclcpp::Duration& period)
 {
+  CANOPEN_ROS2_CONTROL_MIRROR_SCOPE(interface_mirror_);
   for (canopen_ros2_control::Cia402Data& data : robot_motor_data_)
   {
     data.write_target();

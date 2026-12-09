@@ -14,7 +14,6 @@ set(THIS_PACKAGE_INCLUDE_DEPENDS
   hardware_interface
   pluginlib
   rclcpp
-  rclcpp_components
   rclcpp_lifecycle
 )
 
@@ -35,7 +34,6 @@ set(THIS_PACKAGE_DEPENDENCY_TARGETS
   hardware_interface::hardware_interface
   ${pluginlib_TARGETS}
   ${rclcpp_TARGETS}
-  ${rclcpp_components_TARGETS}
   ${rclcpp_lifecycle_TARGETS}
 )
 

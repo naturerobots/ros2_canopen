@@ -12,15 +12,9 @@
   <depend>rclcpp</depend>
   <depend>rclcpp_components</depend>
   <depend>rclcpp_lifecycle</depend>
-  <depend>lifecycle_msgs</depend>
   <depend>canopen_core</depend>
-  <depend>canopen_interfaces</depend>
-  <depend>canopen_base_driver</depend>
   <depend>canopen_proxy_driver</depend>
-  <depend>lely_core_libraries</depend>
   <depend>geometry_msgs</depend>
-  <depend>std_msgs</depend>
-  <depend>std_srvs</depend>
 
   <test_depend>ament_lint_auto</test_depend>
   <test_depend>ament_lint_common</test_depend>

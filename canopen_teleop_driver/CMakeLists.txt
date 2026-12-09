@@ -11,44 +11,26 @@ find_package(ament_cmake_ros REQUIRED)
 find_package(rclcpp REQUIRED)
 find_package(rclcpp_components REQUIRED)
 find_package(rclcpp_lifecycle REQUIRED)
-find_package(lifecycle_msgs REQUIRED)
 find_package(canopen_core REQUIRED)
-find_package(canopen_interfaces REQUIRED)
-find_package(canopen_base_driver REQUIRED)
 find_package(canopen_proxy_driver REQUIRED)
-find_package(lely_core_libraries REQUIRED)
 find_package(geometry_msgs REQUIRED)
-find_package(std_msgs REQUIRED)
-find_package(std_srvs REQUIRED)
 
 set(dependencies
 rclcpp
 rclcpp_components
 rclcpp_lifecycle
-lifecycle_msgs
 canopen_core
-canopen_interfaces
-canopen_base_driver
 canopen_proxy_driver
-lely_core_libraries
 geometry_msgs
-std_msgs
-std_srvs
 )
 
 set(dependency_targets
   ${rclcpp_TARGETS}
   ${rclcpp_components_TARGETS}
   ${rclcpp_lifecycle_TARGETS}
-  ${lifecycle_msgs_TARGETS}
   ${canopen_core_TARGETS}
-  ${canopen_interfaces_TARGETS}
-  ${canopen_base_driver_TARGETS}
   ${canopen_proxy_driver_TARGETS}
-  ${lely_core_libraries_TARGETS}
   ${geometry_msgs_TARGETS}
-  ${std_msgs_TARGETS}
-  ${std_srvs_TARGETS}
 )
 
 # Functionality library

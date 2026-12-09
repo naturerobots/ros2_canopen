@@ -18,7 +18,6 @@
   <depend>hardware_interface</depend>
   <depend>pluginlib</depend>
   <depend>rclcpp</depend>
-  <depend>rclcpp_components</depend>
   <depend>rclcpp_lifecycle</depend>
   <depend>backward_ros</depend>
 

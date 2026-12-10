@@ -1,4 +1,4 @@
-ament_add_gtest(test_node_interface
+ament_add_ros_isolated_gtest(test_node_interface
 test_node_interface.cpp
 )
 target_link_libraries(test_node_interface
@@ -14,7 +14,7 @@ target_link_libraries(test_node_interface
 
 
 
-ament_add_gtest(test_driver_component
+ament_add_ros_isolated_gtest(test_driver_component
 test_driver_component.cpp
 )
 target_link_libraries(test_driver_component

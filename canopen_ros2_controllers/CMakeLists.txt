@@ -78,8 +78,9 @@ install(
 
 if(BUILD_TESTING)
   find_package(ament_cmake_gmock REQUIRED)
+  find_package(ament_cmake_ros REQUIRED)
 
-  ament_add_gmock(test_load_canopen_proxy_controller test/test_load_canopen_proxy_controller.cpp)
+  ament_add_ros_isolated_gmock(test_load_canopen_proxy_controller test/test_load_canopen_proxy_controller.cpp)
   target_include_directories(test_load_canopen_proxy_controller PRIVATE include)
   target_link_libraries(
     test_load_canopen_proxy_controller
@@ -88,7 +89,7 @@ if(BUILD_TESTING)
     ${canopen_interfaces_TARGETS}
   )
 
-  ament_add_gmock(test_load_cia402_device_controller test/test_load_cia402_device_controller.cpp)
+  ament_add_ros_isolated_gmock(test_load_cia402_device_controller test/test_load_cia402_device_controller.cpp)
   target_include_directories(test_load_cia402_device_controller PRIVATE include)
   target_link_libraries(
     test_load_cia402_device_controller
@@ -97,7 +98,7 @@ if(BUILD_TESTING)
     ${canopen_interfaces_TARGETS}
   )
 
-  ament_add_gmock(test_load_cia402_robot_controller test/test_load_cia402_robot_controller.cpp)
+  ament_add_ros_isolated_gmock(test_load_cia402_robot_controller test/test_load_cia402_robot_controller.cpp)
   target_include_directories(test_load_cia402_robot_controller PRIVATE include)
   target_link_libraries(
     test_load_cia402_robot_controller
@@ -106,7 +107,7 @@ if(BUILD_TESTING)
     ${canopen_interfaces_TARGETS}
   )
 
-  ament_add_gmock(test_canopen_proxy_controller test/test_canopen_proxy_controller.cpp)
+  ament_add_ros_isolated_gmock(test_canopen_proxy_controller test/test_canopen_proxy_controller.cpp)
   target_include_directories(test_canopen_proxy_controller PRIVATE include)
   target_link_libraries(test_canopen_proxy_controller ${PROJECT_NAME})
   target_link_libraries(

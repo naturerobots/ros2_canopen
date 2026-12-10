@@ -1,4 +1,4 @@
-ament_add_gtest(test_node_canopen_basic_driver
+ament_add_ros_isolated_gtest(test_node_canopen_basic_driver
   test_node_canopen_basic_master.cpp
 )
 target_link_libraries(test_node_canopen_basic_driver
@@ -13,7 +13,7 @@ target_link_libraries(test_node_canopen_basic_driver
   lely_master_bridge
 )
 
-ament_add_gtest(test_node_canopen_basic_driver_ros
+ament_add_ros_isolated_gtest(test_node_canopen_basic_driver_ros
 test_node_canopen_basic_master_ros.cpp
 )
 target_link_libraries(test_node_canopen_basic_driver_ros
@@ -28,7 +28,7 @@ target_link_libraries(test_node_canopen_basic_driver_ros
   lely_master_bridge
 )
 
-ament_add_gtest(test_master_driver_component
+ament_add_ros_isolated_gtest(test_master_driver_component
 test_master_driver_component.cpp
 )
 target_link_libraries(test_master_driver_component

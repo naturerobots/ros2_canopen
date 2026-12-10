@@ -1,4 +1,4 @@
-ament_add_gtest(test_node_canopen_base_driver_ros
+ament_add_ros_isolated_gtest(test_node_canopen_base_driver_ros
 test_node_canopen_base_driver_ros.cpp
 )
 target_link_libraries(test_node_canopen_base_driver_ros
@@ -14,7 +14,7 @@ target_link_libraries(test_node_canopen_base_driver_ros
 
 
 
-ament_add_gtest(test_base_driver_component
+ament_add_ros_isolated_gtest(test_base_driver_component
 test_base_driver_component.cpp
 )
 target_link_libraries(test_base_driver_component

@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.8)
+cmake_minimum_required(VERSION 3.16)
 project(canopen_proxy_driver)
 
 if(CMAKE_COMPILER_IS_GNUCXX OR CMAKE_CXX_COMPILER_ID MATCHES "Clang")
@@ -28,38 +28,49 @@ set(dependencies
   std_srvs
 )
 
+set(dependency_targets
+  ${canopen_base_driver_TARGETS}
+  ${canopen_core_TARGETS}
+  ${canopen_interfaces_TARGETS}
+  ${rclcpp_TARGETS}
+  ${rclcpp_components_TARGETS}
+  ${rclcpp_lifecycle_TARGETS}
+  ${std_msgs_TARGETS}
+  ${std_srvs_TARGETS}
+)
+
 
 
 
 add_library(node_canopen_proxy_driver
   src/node_interfaces/node_canopen_proxy_driver.cpp
 )
+add_library(${PROJECT_NAME}::node_canopen_proxy_driver ALIAS node_canopen_proxy_driver)
 target_compile_features(node_canopen_proxy_driver PUBLIC c_std_99 cxx_std_17)  # Require C99 and C++17
 target_compile_options(node_canopen_proxy_driver PUBLIC -Wl,--no-undefined)
 target_include_directories(node_canopen_proxy_driver PUBLIC
   $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
   $<INSTALL_INTERFACE:include>)
 
-ament_target_dependencies(
-  node_canopen_proxy_driver
-  ${dependencies}
+target_link_libraries(node_canopen_proxy_driver PUBLIC
+  ${dependency_targets}
 )
 
 add_library(lifecycle_proxy_driver
   src/lifecycle_proxy_driver.cpp
 )
+add_library(${PROJECT_NAME}::lifecycle_proxy_driver ALIAS lifecycle_proxy_driver)
 target_compile_features(lifecycle_proxy_driver PUBLIC c_std_99 cxx_std_17)  # Require C99 and C++17
 target_compile_options(lifecycle_proxy_driver PUBLIC -Wl,--no-undefined)
 target_include_directories(lifecycle_proxy_driver PUBLIC
   $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
   $<INSTALL_INTERFACE:include>)
 
-target_link_libraries(lifecycle_proxy_driver
+target_link_libraries(lifecycle_proxy_driver PUBLIC
   node_canopen_proxy_driver
 )
-ament_target_dependencies(
-  lifecycle_proxy_driver
-  ${dependencies}
+target_link_libraries(lifecycle_proxy_driver PUBLIC
+  ${dependency_targets}
 )
 # Causes the visibility macros to use dllexport rather than dllimport,
 # which is appropriate when building the dll but not consuming it.
@@ -74,18 +85,18 @@ set(node_plugins "${node_plugins}ros2_canopen::LifecycleProxyDriver;$<TARGET_FIL
 add_library(proxy_driver
   src/proxy_driver.cpp
 )
+add_library(${PROJECT_NAME}::proxy_driver ALIAS proxy_driver)
 target_compile_features(proxy_driver PUBLIC c_std_99 cxx_std_17)  # Require C99 and C++17
 target_compile_options(proxy_driver PUBLIC -Wl,--no-undefined)
 target_include_directories(proxy_driver PUBLIC
   $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
   $<INSTALL_INTERFACE:include>)
-target_link_libraries(proxy_driver
+target_link_libraries(proxy_driver PUBLIC
   node_canopen_proxy_driver
 )
 
-ament_target_dependencies(
-  proxy_driver
-  ${dependencies}
+target_link_libraries(proxy_driver PUBLIC
+  ${dependency_targets}
 )
 
 # Causes the visibility macros to use dllexport rather than dllimport,
@@ -116,13 +127,8 @@ endif()
 ament_export_include_directories(
   include
 )
-ament_export_libraries(
-  lifecycle_proxy_driver
-  proxy_driver
-  node_canopen_proxy_driver
-)
 ament_export_targets(
-  export_${PROJECT_NAME}
+  export_${PROJECT_NAME} HAS_LIBRARY_TARGET
 )
 ament_export_dependencies(
   ${dependencies}

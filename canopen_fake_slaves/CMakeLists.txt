@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.8)
+cmake_minimum_required(VERSION 3.16)
 project(canopen_fake_slaves)
 
 if(CMAKE_COMPILER_IS_GNUCXX OR CMAKE_CXX_COMPILER_ID MATCHES "Clang")
@@ -19,6 +19,13 @@ set(dependencies
   rclcpp_lifecycle
 )
 
+set(dependency_targets
+  ${lely_core_libraries_TARGETS}
+  ${lifecycle_msgs_TARGETS}
+  ${rclcpp_TARGETS}
+  ${rclcpp_lifecycle_TARGETS}
+)
+
 add_executable(
   basic_slave_node
   "src/basic_slave.cpp"
@@ -29,9 +36,8 @@ target_include_directories(basic_slave_node  PUBLIC
   $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
   $<INSTALL_INTERFACE:include>)
 
-ament_target_dependencies(
-  basic_slave_node
-  ${dependencies}
+target_link_libraries(basic_slave_node PUBLIC
+  ${dependency_targets}
 )
 
 
@@ -45,9 +51,8 @@ target_include_directories(cia402_slave_node  PUBLIC
   $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
   $<INSTALL_INTERFACE:include>)
 
-ament_target_dependencies(
-  cia402_slave_node
-  ${dependencies}
+target_link_libraries(cia402_slave_node PUBLIC
+  ${dependency_targets}
 )
 
 install(TARGETS basic_slave_node

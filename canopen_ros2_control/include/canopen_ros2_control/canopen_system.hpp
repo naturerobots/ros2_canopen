@@ -29,6 +29,7 @@
 
 #include "canopen_core/device_container.hpp"
 #include "canopen_proxy_driver/proxy_driver.hpp"
+#include "canopen_ros2_control/interface_compat.hpp"
 #include "canopen_ros2_control/visibility_control.h"
 #include "hardware_interface/handle.hpp"
 #include "hardware_interface/hardware_info.hpp"
@@ -150,14 +151,32 @@ public:
   CANOPEN_ROS2_CONTROL__VISIBILITY_PUBLIC
   ~CanopenSystem();
   CANOPEN_ROS2_CONTROL__VISIBILITY_PUBLIC
+  virtual hardware_interface::CallbackReturn on_init(
+    const hardware_interface::HardwareInfo & info) CANOPEN_ROS2_CONTROL_LEGACY_OVERRIDE;
+
+  CANOPEN_ROS2_CONTROL__VISIBILITY_PUBLIC
+  virtual std::vector<LegacyStateInterface> export_state_interfaces()
+    CANOPEN_ROS2_CONTROL_LEGACY_OVERRIDE;
+
+  CANOPEN_ROS2_CONTROL__VISIBILITY_PUBLIC
+  virtual std::vector<LegacyCommandInterface> export_command_interfaces()
+    CANOPEN_ROS2_CONTROL_LEGACY_OVERRIDE;
+
+#ifdef CANOPEN_ROS2_CONTROL_OWNED_HANDLES
+  // Lyrical+: entry points of the new API. They forward to the legacy functions above,
+  // see interface_compat.hpp.
+  CANOPEN_ROS2_CONTROL__VISIBILITY_PUBLIC
   hardware_interface::CallbackReturn on_init(
-    const hardware_interface::HardwareInfo & info) override;
+    const hardware_interface::HardwareComponentInterfaceParams & params) override;
 
   CANOPEN_ROS2_CONTROL__VISIBILITY_PUBLIC
-  std::vector<hardware_interface::StateInterface> export_state_interfaces() override;
+  std::vector<hardware_interface::StateInterface::ConstSharedPtr> on_export_state_interfaces()
+    override;
 
   CANOPEN_ROS2_CONTROL__VISIBILITY_PUBLIC
-  std::vector<hardware_interface::CommandInterface> export_command_interfaces() override;
+  std::vector<hardware_interface::CommandInterface::SharedPtr> on_export_command_interfaces()
+    override;
+#endif
 
   CANOPEN_ROS2_CONTROL__VISIBILITY_PUBLIC
   hardware_interface::CallbackReturn on_configure(
@@ -198,6 +217,10 @@ protected:
 
   void spin();
   void clean();
+
+#ifdef CANOPEN_ROS2_CONTROL_OWNED_HANDLES
+  InterfaceMirror interface_mirror_;
+#endif
 
 private:
   void initDeviceContainer();

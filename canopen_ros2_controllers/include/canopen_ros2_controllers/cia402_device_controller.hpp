@@ -15,6 +15,11 @@
 #ifndef CANOPEN_ROS2_CONTROLLERS__CANOPEN_CIA402_CONTROLLER_HPP_
 #define CANOPEN_ROS2_CONTROLLERS__CANOPEN_CIA402_CONTROLLER_HPP_
 
+#include <optional>
+#include <tuple>
+
+#include "canopen_ros2_controllers/compat.hpp"
+#include "canopen_core/qos.hpp"
 #include "canopen_interfaces/srv/co_target_double.hpp"
 #include "canopen_ros2_controllers/canopen_proxy_controller.hpp"
 
@@ -87,9 +92,7 @@ protected:
     const std::string & service, Cia402CommandInterfaces cmd, Cia402CommandInterfaces fbk)
   {
     // define service profile
-    auto service_profile = rmw_qos_profile_services_default;
-    service_profile.history = RMW_QOS_POLICY_HISTORY_KEEP_ALL;
-    service_profile.depth = 1;
+    auto service_profile = ros2_canopen::services_qos_keep_all();
 
     rclcpp::Service<std_srvs::srv::Trigger>::SharedPtr srv =
       get_node()->create_service<std_srvs::srv::Trigger>(
@@ -98,18 +101,27 @@ protected:
           const std_srvs::srv::Trigger::Request::SharedPtr request,
           std_srvs::srv::Trigger::Response::SharedPtr response)
         {
-          command_interfaces_[cmd].set_value(kCommandValue);
+          std::ignore = compat::set_value(command_interfaces_[cmd], kCommandValue);
 
-          while (std::isnan(command_interfaces_[fbk].get_value()) && rclcpp::ok())
+          // wait for the hardware feedback (anything but NaN)
+          std::optional<double> feedback;
+          while (rclcpp::ok())
           {
+            feedback = compat::get_value(command_interfaces_[fbk]);
+            if (feedback && !std::isnan(*feedback))
+            {
+              break;
+            }
             std::this_thread::sleep_for(std::chrono::milliseconds(kLoopPeriodMS));
           }
 
           // report success
-          response->success = static_cast<bool>(command_interfaces_[fbk].get_value());
+          response->success = feedback && static_cast<bool>(*feedback);
           // reset to nan
-          command_interfaces_[fbk].set_value(std::numeric_limits<double>::quiet_NaN());
-          command_interfaces_[cmd].set_value(std::numeric_limits<double>::quiet_NaN());
+          std::ignore =
+            compat::set_value(command_interfaces_[fbk], std::numeric_limits<double>::quiet_NaN());
+          std::ignore =
+            compat::set_value(command_interfaces_[cmd], std::numeric_limits<double>::quiet_NaN());
         },
         service_profile);
 

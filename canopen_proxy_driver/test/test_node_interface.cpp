@@ -50,6 +50,9 @@ TEST(NodeCanopenProxyDriver, test_good_sequence_advanced)
   {
     spinner.join();
   }
+  exec->remove_node(node->get_node_base_interface());
+  delete interface;
+  delete node;
 }
 
 TEST(NodeCanopenBasicLifecycleMaster, test_good_sequence_advanced)
@@ -85,4 +88,7 @@ TEST(NodeCanopenBasicLifecycleMaster, test_good_sequence_advanced)
   {
     spinner.join();
   }
+  exec->remove_node(node->get_node_base_interface());
+  delete interface;
+  delete node;
 }

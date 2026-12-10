@@ -1,0 +1,54 @@
+From 31f24e06059a427a5c6dcf973076158665433674 Mon Sep 17 00:00:00 2001
+From: "J. S. Seldenthuis" <jseldenthuis@lely.com>
+Date: Thu, 1 Jun 2023 12:34:17 +0200
+Subject: [PATCH] fix GCC 13 warnings
+
+---
+ include/lely/coapp/slave.hpp | 3 +++
+ python/can/Makefile.am       | 2 +-
+ python/io/Makefile.am        | 2 +-
+ 3 files changed, 5 insertions(+), 2 deletions(-)
+
+diff --git a/include/lely/coapp/slave.hpp b/include/lely/coapp/slave.hpp
+index 766cca95..440075f3 100644
+--- a/include/lely/coapp/slave.hpp
++++ b/include/lely/coapp/slave.hpp
+@@ -839,6 +839,9 @@ class BasicSlave : public Node {
+       uint16_t idx, ::std::function<OnWriteSignature<T>> ind,
+       ::std::error_code& ec);
+ 
++ protected:
++  using Device::OnWrite;
++
+  private:
+   /**
+    * The function invoked when a life guarding event occurs or is resolved. Note
+diff --git a/python/can/Makefile.am b/python/can/Makefile.am
+index e5d4f70f..9f104c73 100644
+--- a/python/can/Makefile.am
++++ b/python/can/Makefile.am
+@@ -26,7 +26,7 @@ AM_LDFLAGS += -L$(abs_top_builddir)/src/can/.libs
+ CYTHON_ENV = \
+ 	CC="$(CC)" \
+ 	CPPFLAGS="$(CPPFLAGS) $(AM_CPPFLAGS)" \
+-	CFLAGS="$(CFLAGS) $(AM_CFLAGS) -Wno-strict-prototypes -Wno-implicit-fallthrough -Wno-cast-function-type" \
++	CFLAGS="$(CFLAGS) $(AM_CFLAGS) -Wno-strict-prototypes -Wno-implicit-fallthrough -Wno-cast-function-type -Wno-unused" \
+ 	LDSHARED="$(CC)" \
+ 	LDFLAGS="$(LDFLAGS) $(AM_LDFLAGS)"
+ CYTHON2_ENV = $(PYTHON2_ENV) $(CYTHON_ENV)
+diff --git a/python/io/Makefile.am b/python/io/Makefile.am
+index 2ec54a8a..cf415dc8 100644
+--- a/python/io/Makefile.am
++++ b/python/io/Makefile.am
+@@ -40,7 +40,7 @@ AM_LDFLAGS += -L$(abs_top_builddir)/src/io/.libs
+ CYTHON_ENV = \
+ 	CC="$(CC)" \
+ 	CPPFLAGS="$(CPPFLAGS) $(AM_CPPFLAGS)" \
+-	CFLAGS="$(CFLAGS) $(AM_CFLAGS) -Wno-strict-prototypes -Wno-implicit-fallthrough -Wno-cast-function-type" \
++	CFLAGS="$(CFLAGS) $(AM_CFLAGS) -Wno-strict-prototypes -Wno-implicit-fallthrough -Wno-cast-function-type -Wno-unused" \
+ 	LDSHARED="$(CC)" \
+ 	LDFLAGS="$(LDFLAGS) $(AM_LDFLAGS)"
+ CYTHON2_ENV = $(PYTHON2_ENV) $(CYTHON_ENV)
+-- 
+2.43.0
+

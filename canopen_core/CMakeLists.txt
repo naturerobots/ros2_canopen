@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.5)
+cmake_minimum_required(VERSION 3.16)
 project(canopen_core)
 
 # Default to C99
@@ -36,9 +36,18 @@ set(dependencies
   rclcpp_components
   rclcpp_lifecycle
   yaml_cpp_vendor
+  yaml-cpp
   Boost
 )
 
+set(dependency_targets
+  ${rclcpp_TARGETS}
+  ${rclcpp_lifecycle_TARGETS}
+  ${lely_core_libraries_TARGETS}
+  ${canopen_core_YAML_CPP_TARGET}
+  ${canopen_interfaces_TARGETS}
+  Boost::thread
+)
 
 add_library(node_canopen_driver
   SHARED
@@ -46,19 +55,15 @@ add_library(node_canopen_driver
   src/driver_error.cpp
   src/driver_node.cpp
 )
+add_library(${PROJECT_NAME}::node_canopen_driver ALIAS node_canopen_driver)
 target_compile_features(node_canopen_driver  PUBLIC c_std_99 cxx_std_17)  # Require C99 and C++17
 target_compile_options(node_canopen_driver PUBLIC -fPIC -Wl,--no-undefined)
 target_include_directories(node_canopen_driver PUBLIC
   $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
   $<INSTALL_INTERFACE:include>
 )
-ament_target_dependencies(node_canopen_driver
-  rclcpp
-  rclcpp_lifecycle
-  lely_core_libraries
-  yaml_cpp_vendor
-  canopen_interfaces
-  Boost
+target_link_libraries(node_canopen_driver PUBLIC
+  ${dependency_targets}
 )
 
 add_library(node_canopen_master
@@ -67,19 +72,15 @@ add_library(node_canopen_master
   src/master_error.cpp
   src/master_node.cpp
 )
+add_library(${PROJECT_NAME}::node_canopen_master ALIAS node_canopen_master)
 target_compile_features(node_canopen_master  PUBLIC c_std_99 cxx_std_17)  # Require C99 and C++17
 target_compile_options(node_canopen_master PUBLIC -fPIC -Wl,--no-undefined)
 target_include_directories(node_canopen_master PUBLIC
   $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
   $<INSTALL_INTERFACE:include>
 )
-ament_target_dependencies(node_canopen_master
-  rclcpp
-  rclcpp_lifecycle
-  lely_core_libraries
-  yaml_cpp_vendor
-  canopen_interfaces
-  Boost
+target_link_libraries(node_canopen_master PUBLIC
+  ${dependency_targets}
 )
 
 
@@ -90,40 +91,30 @@ add_library(device_container
   src/device_container_error.cpp
   src/lifecycle_manager.cpp
 )
+add_library(${PROJECT_NAME}::device_container ALIAS device_container)
 target_compile_features(device_container  PUBLIC c_std_99 cxx_std_17)  # Require C99 and C++17
 target_compile_options(device_container PUBLIC -fPIC -Wl,--no-undefined)
 target_include_directories(device_container PUBLIC
   $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
   $<INSTALL_INTERFACE:include>
 )
-ament_target_dependencies(device_container
-  rclcpp
-  rclcpp_lifecycle
-  lely_core_libraries
-  yaml_cpp_vendor
-  canopen_interfaces
-  rclcpp_components
-)
-target_link_libraries(device_container
+target_link_libraries(device_container PUBLIC
   node_canopen_master
   node_canopen_driver
+  ${dependency_targets}
+  ${rclcpp_components_TARGETS}
 )
 
 add_executable(device_container_node
   src/device_container_node.cpp
 )
-target_link_libraries(device_container_node
+target_link_libraries(device_container_node PUBLIC
   device_container
   node_canopen_master
   node_canopen_driver
-)
-ament_target_dependencies(device_container_node
-  ${dependencies}
-)
-target_include_directories(device_container_node PUBLIC
-  "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>"
-  "$<INSTALL_INTERFACE:include>"
-  ${rclcpp_INCLUDE_DIRS}
+  ${dependency_targets}
+  ${rclcpp_components_TARGETS}
+  ${lifecycle_msgs_TARGETS}
 )
 
 install(
@@ -153,6 +144,7 @@ install(TARGETS device_container_node
 if(BUILD_TESTING)
   find_package(ament_cmake_gtest REQUIRED)
   find_package(ament_cmake_gmock REQUIRED)
+  find_package(ament_cmake_ros REQUIRED)
   add_subdirectory(test)
 endif()
 
@@ -160,13 +152,8 @@ ament_export_include_directories(
   include
 )
 
-ament_export_libraries(
-  node_canopen_driver
-  node_canopen_master
-)
-
 ament_export_targets(
-  export_${PROJECT_NAME}
+  export_${PROJECT_NAME} HAS_LIBRARY_TARGET
 )
 
 ament_export_dependencies(

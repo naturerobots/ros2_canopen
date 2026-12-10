@@ -24,6 +24,7 @@
 //----------------------------------------------------------------------
 
 #include "canopen_ros2_control/cia402_system.hpp"
+#include "canopen_core/qos.hpp"
 #include <hardware_interface/types/hardware_interface_type_values.hpp>
 #include <chrono>
 #include <cmath>
@@ -178,9 +179,9 @@ hardware_interface::CallbackReturn Cia402System::on_configure(const rclcpp_lifec
   return CallbackReturn::SUCCESS;
 }
 
-std::vector<hardware_interface::StateInterface> Cia402System::export_state_interfaces()
+std::vector<LegacyStateInterface> Cia402System::export_state_interfaces()
 {
-  std::vector<hardware_interface::StateInterface> state_interfaces;
+  std::vector<LegacyStateInterface> state_interfaces;
 
   // underlying base class export first
   state_interfaces = CanopenSystem::export_state_interfaces();
@@ -196,19 +197,19 @@ std::vector<hardware_interface::StateInterface> Cia402System::export_state_inter
     // const uint8_t node_id = static_cast<uint8_t>(std::stoi(info_.joints[i].parameters["node_id"]));
 
     // actual position
-    state_interfaces.emplace_back(hardware_interface::StateInterface(
+    state_interfaces.emplace_back(LegacyStateInterface(
         info_.joints[i].name, hardware_interface::HW_IF_POSITION, &motor_data_[info_.joints[i].name].actual_position));
     // actual speed
-    state_interfaces.emplace_back(hardware_interface::StateInterface(
+    state_interfaces.emplace_back(LegacyStateInterface(
         info_.joints[i].name, hardware_interface::HW_IF_VELOCITY, &motor_data_[info_.joints[i].name].actual_speed));
   }
 
   return state_interfaces;
 }
 
-std::vector<hardware_interface::CommandInterface> Cia402System::export_command_interfaces()
+std::vector<LegacyCommandInterface> Cia402System::export_command_interfaces()
 {
-  std::vector<hardware_interface::CommandInterface> command_interfaces;
+  std::vector<LegacyCommandInterface> command_interfaces;
 
   // underlying base class export first
   command_interfaces = CanopenSystem::export_command_interfaces();
@@ -224,13 +225,13 @@ std::vector<hardware_interface::CommandInterface> Cia402System::export_command_i
     // const uint8_t node_id = static_cast<uint8_t>(std::stoi(info_.joints[i].parameters["node_id"]));
 
     // target
-    command_interfaces.emplace_back(hardware_interface::CommandInterface(
+    command_interfaces.emplace_back(LegacyCommandInterface(
         info_.joints[i].name, hardware_interface::HW_IF_POSITION, &motor_data_[info_.joints[i].name].target_position));
 
-    command_interfaces.emplace_back(hardware_interface::CommandInterface(
+    command_interfaces.emplace_back(LegacyCommandInterface(
         info_.joints[i].name, hardware_interface::HW_IF_VELOCITY, &motor_data_[info_.joints[i].name].target_velocity));
 
-    command_interfaces.emplace_back(hardware_interface::CommandInterface(
+    command_interfaces.emplace_back(LegacyCommandInterface(
         info_.joints[i].name, hardware_interface::HW_IF_EFFORT, &motor_data_[info_.joints[i].name].target_torque));
   }
 
@@ -357,7 +358,7 @@ hardware_interface::CallbackReturn Cia402System::on_activate(const rclcpp_lifecy
       RCLCPP_INFO(kLogger, "Homing: %s for %s - %s", result.success ? "succeeded" : "failed",
                   joint.c_str(), result.message.c_str());
     },
-    rmw_qos_profile_services_default,
+    ros2_canopen::services_qos(),
     reentrant_callback_group_);
 
   // MultiThreadedExecutor + ReentrantCallbackGroup allows concurrent homing of multiple joints.
@@ -409,6 +410,7 @@ hardware_interface::CallbackReturn Cia402System::on_deactivate(const rclcpp_life
 
 hardware_interface::return_type Cia402System::read(const rclcpp::Time& time, const rclcpp::Duration& period)
 {
+  CANOPEN_ROS2_CONTROL_MIRROR_SCOPE(interface_mirror_);
   auto ret_val = CanopenSystem::read(time, period);
 
   auto drivers = device_container_->get_registered_drivers();
@@ -506,6 +508,7 @@ void Cia402System::stop_all_motors()
 
 hardware_interface::return_type Cia402System::write(const rclcpp::Time& time, const rclcpp::Duration& period)
 {
+  CANOPEN_ROS2_CONTROL_MIRROR_SCOPE(interface_mirror_);
   auto drivers = device_container_->get_registered_drivers();
 
   // The manager thread owns init, fault recovery, mode switching and PDO repair. The only

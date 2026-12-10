@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.8)
+cmake_minimum_required(VERSION 3.16)
 project(canopen_ros2_control)
 
 if(CMAKE_COMPILER_IS_GNUCXX OR CMAKE_CXX_COMPILER_ID MATCHES "Clang")
@@ -13,7 +13,6 @@ set(THIS_PACKAGE_INCLUDE_DEPENDS
   hardware_interface
   pluginlib
   rclcpp
-  rclcpp_components
   rclcpp_lifecycle
   std_srvs
 )
@@ -32,6 +31,20 @@ rosidl_generate_interfaces(${PROJECT_NAME}
   "srv/HomeJoint.srv"
 )
 
+set(THIS_PACKAGE_DEPENDENCY_TARGETS
+  ${canopen_402_driver_TARGETS}
+  ${canopen_core_TARGETS}
+  ${canopen_proxy_driver_TARGETS}
+  hardware_interface::hardware_interface
+  ${pluginlib_TARGETS}
+  ${rclcpp_TARGETS}
+  ${rclcpp_lifecycle_TARGETS}
+  ${std_srvs_TARGETS}
+)
+
+# The library target can't be called ${PROJECT_NAME}, that name is taken by
+# rosidl_generate_interfaces. OUTPUT_NAME keeps the file name libcanopen_ros2_control.so
+# that canopen_ros2_control.xml refers to.
 add_library(
   ${PROJECT_NAME}_lib
   SHARED
@@ -40,16 +53,22 @@ add_library(
   src/motor_manager.cpp
   src/robot_system.cpp
 )
+add_library(${PROJECT_NAME}::${PROJECT_NAME}_lib ALIAS ${PROJECT_NAME}_lib)
 
 set_target_properties(${PROJECT_NAME}_lib PROPERTIES OUTPUT_NAME ${PROJECT_NAME})
 
 target_compile_features(${PROJECT_NAME}_lib PUBLIC c_std_99 cxx_std_17)  # Require C99 and C++17
 target_compile_options(${PROJECT_NAME}_lib PUBLIC -fPIC -Wl,--no-undefined)
 
-target_include_directories(${PROJECT_NAME}_lib PUBLIC include)
-ament_target_dependencies(${PROJECT_NAME}_lib ${THIS_PACKAGE_INCLUDE_DEPENDS})
+target_include_directories(${PROJECT_NAME}_lib PUBLIC
+  $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
+  $<INSTALL_INTERFACE:include>
+)
 rosidl_get_typesupport_target(cpp_typesupport_target ${PROJECT_NAME} rosidl_typesupport_cpp)
-target_link_libraries(${PROJECT_NAME}_lib "${cpp_typesupport_target}")
+target_link_libraries(${PROJECT_NAME}_lib PUBLIC
+  ${THIS_PACKAGE_DEPENDENCY_TARGETS}
+  "${cpp_typesupport_target}"
+)
 
 # prevent pluginlib from using boost
 target_compile_definitions(${PROJECT_NAME}_lib PUBLIC "PLUGINLIB__DISABLE_BOOST_FUNCTIONS")
@@ -59,6 +78,7 @@ pluginlib_export_plugin_description_file(hardware_interface canopen_ros2_control
 install(
   TARGETS
   ${PROJECT_NAME}_lib
+  EXPORT export_${PROJECT_NAME}
   RUNTIME DESTINATION bin
   ARCHIVE DESTINATION lib
   LIBRARY DESTINATION lib
@@ -82,11 +102,12 @@ endif()
 ament_export_include_directories(
   include
 )
-ament_export_libraries(
-  ${PROJECT_NAME}_lib
+ament_export_targets(
+  export_${PROJECT_NAME} HAS_LIBRARY_TARGET
 )
 ament_export_dependencies(
   ${THIS_PACKAGE_INCLUDE_DEPENDS}
+  rosidl_default_runtime
 )
 
 ament_package()

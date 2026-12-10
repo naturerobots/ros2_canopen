@@ -45,12 +45,16 @@ TEST(NodeCanopenBasicMaster, test_good_sequence_advanced)
   node->set_parameter(timeout);
   node->set_parameter(config);
   EXPECT_NO_THROW(iface->configure());
-  rclcpp::shutdown();
-  std::this_thread::sleep_for(std::chrono::milliseconds(100));
+
+  exec->cancel();
   if (spinner.joinable())
   {
     spinner.join();
   }
+  exec->remove_node(node->get_node_base_interface());
+  delete interface;
+  delete node;
+  rclcpp::shutdown();
 }
 
 TEST(NodeCanopenBasicLifecycleMaster, test_good_sequence_advanced)
@@ -81,10 +85,14 @@ TEST(NodeCanopenBasicLifecycleMaster, test_good_sequence_advanced)
   node->set_parameter(timeout);
   node->set_parameter(config);
   EXPECT_NO_THROW(iface->configure());
-  rclcpp::shutdown();
-  std::this_thread::sleep_for(std::chrono::milliseconds(100));
+
+  exec->cancel();
   if (spinner.joinable())
   {
     spinner.join();
   }
+  exec->remove_node(node->get_node_base_interface());
+  delete interface;
+  delete node;
+  rclcpp::shutdown();
 }

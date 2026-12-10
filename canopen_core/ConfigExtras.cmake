@@ -12,4 +12,16 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 #
-find_package(Boost REQUIRED system thread)
+# Boost.System is header-only since Boost 1.69 and its CMake component is gone in
+# Boost >= 1.89 (Lyrical), so only thread is requested.
+find_package(Boost REQUIRED COMPONENTS thread)
+
+# yaml_cpp_vendor does not provide a usable <pkg>_TARGETS on all distros (empty on Jazzy),
+# so link yaml-cpp's own target. Its name differs between yaml-cpp 0.7 (Humble: yaml-cpp)
+# and 0.8 (Jazzy/Lyrical: yaml-cpp::yaml-cpp).
+find_package(yaml-cpp REQUIRED)
+if(TARGET yaml-cpp::yaml-cpp)
+  set(canopen_core_YAML_CPP_TARGET yaml-cpp::yaml-cpp)
+else()
+  set(canopen_core_YAML_CPP_TARGET yaml-cpp)
+endif()

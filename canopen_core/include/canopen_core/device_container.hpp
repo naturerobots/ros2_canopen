@@ -17,6 +17,7 @@
 #define LIFECYCLE_DEVICE_CONTAINER_NODE_HPP
 
 #include <chrono>
+#include "canopen_core/qos.hpp"
 #include <memory>
 #include <rclcpp/executors.hpp>
 #include <rclcpp_components/component_manager.hpp>
@@ -68,7 +69,7 @@ public:
       "~/init_driver",
       std::bind(
         &DeviceContainer::on_init_driver, this, std::placeholders::_1, std::placeholders::_2),
-      rmw_qos_profile_services_default, client_cbg_);
+      ros2_canopen::services_qos(), client_cbg_);
 
     this->loadNode_srv_.reset();
     this->unloadNode_srv_.reset();

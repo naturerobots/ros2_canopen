@@ -1,3 +1,7 @@
+[![Humble CI](https://github.com/naturerobots/ros2_canopen/actions/workflows/humble.yaml/badge.svg)](https://github.com/naturerobots/ros2_canopen/actions/workflows/humble.yaml)
+[![Jazzy CI](https://github.com/naturerobots/ros2_canopen/actions/workflows/jazzy.yaml/badge.svg)](https://github.com/naturerobots/ros2_canopen/actions/workflows/jazzy.yaml)
+[![Lyrical CI](https://github.com/naturerobots/ros2_canopen/actions/workflows/lyrical.yaml/badge.svg)](https://github.com/naturerobots/ros2_canopen/actions/workflows/lyrical.yaml)
+
 # ROS2 CANopen
 
 ## Status

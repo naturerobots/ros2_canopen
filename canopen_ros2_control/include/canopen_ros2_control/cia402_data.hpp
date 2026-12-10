@@ -23,6 +23,7 @@
 #include "canopen_402_driver/base.hpp"
 #include "canopen_402_driver/cia402_driver.hpp"
 #include "canopen_ros2_control/helpers.hpp"
+#include "canopen_ros2_control/interface_compat.hpp"
 #include "hardware_interface/handle.hpp"
 #include "hardware_interface/hardware_info.hpp"
 #include "hardware_interface/types/hardware_interface_type_values.hpp"
@@ -103,18 +104,18 @@ struct Cia402Data
     return true;
   }
 
-  void export_state_interface(std::vector<hardware_interface::StateInterface>& state_interfaces)
+  void export_state_interface(std::vector<LegacyStateInterface>& state_interfaces)
   {
     // actual position
     state_interfaces.emplace_back(
-        hardware_interface::StateInterface(joint_name, hardware_interface::HW_IF_POSITION, &actual_position));
+        LegacyStateInterface(joint_name, hardware_interface::HW_IF_POSITION, &actual_position));
 
     // actual speed
     state_interfaces.emplace_back(
-        hardware_interface::StateInterface(joint_name, hardware_interface::HW_IF_VELOCITY, &actual_velocity));
+        LegacyStateInterface(joint_name, hardware_interface::HW_IF_VELOCITY, &actual_velocity));
   }
 
-  void export_command_interface(std::vector<hardware_interface::CommandInterface>& command_interfaces)
+  void export_command_interface(std::vector<LegacyCommandInterface>& command_interfaces)
   {
     if (command_interface_to_operation_mode.find(joint_name + "/" + "position") !=
         command_interface_to_operation_mode.end())
